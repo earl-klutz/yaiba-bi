@@ -291,16 +291,17 @@ def GenerateIntermediate(df_pos: pd.DataFrame, df_event: pd.DataFrame, schema: d
 
     if not df_pos.empty and config.columns.COL_TIMESTAMP in df_pos.columns:
         df_pos[config.columns.COL_SECOND] = pd.to_datetime(df_pos[config.columns.COL_TIMESTAMP], unit="s")
-        df_pos[config.columns.COL_SECOND] = df_pos[config.columns.COL_SECOND].dt.tz_localize(config.TIMEZONE_UTC)
-        df_pos[config.columns.COL_EVENT_DAY] = df_pos[config.columns.COL_SECOND].dt.tz_convert(config.TIMEZONE_JST).dt.date
-        df_pos[config.columns.COL_SECOND] = df_pos[config.columns.COL_SECOND].dt.tz_localize(None)
+        # df_pos[config.columns.COL_SECOND] = df_pos[config.columns.COL_SECOND].dt.tz_localize(config.TIMEZONE_UTC)
+        # df_pos[config.columns.COL_EVENT_DAY] = df_pos[config.columns.COL_SECOND].dt.tz_convert(config.TIMEZONE_JST).dt.date
+        df_pos[config.columns.COL_EVENT_DAY] = df_pos[config.columns.COL_SECOND].dt.date
+        # df_pos[config.columns.COL_SECOND] = df_pos[config.columns.COL_SECOND].dt.tz_localize(None)
         df_pos = df_pos.rename(columns=config.columns.RENAME_POSITION)
 
     # --- attendance 側 ---
     if not df_event.empty and config.columns.COL_TIMESTAMP in df_event.columns:
         df_event[config.columns.COL_SECOND] = pd.to_datetime(df_event[config.columns.COL_TIMESTAMP], unit="s")
-        df_event[config.columns.COL_SECOND] = df_event[config.columns.COL_SECOND].dt.tz_localize(config.TIMEZONE_UTC)
-        df_event[config.columns.COL_SECOND] = df_event[config.columns.COL_SECOND].dt.tz_localize(None)
+        # df_event[config.columns.COL_SECOND] = df_event[config.columns.COL_SECOND].dt.tz_localize(config.TIMEZONE_UTC)
+        # df_event[config.columns.COL_SECOND] = df_event[config.columns.COL_SECOND].dt.tz_localize(None)
         df_event[config.columns.COL_ACTION] = df_event[config.columns.COL_TYPE_ID].map(_normalize_action)
         df_event = df_event.drop(columns=[config.columns.COL_TYPE_ID])
         df_event = df_event.rename(columns=config.columns.RENAME_ATTENDANCE)
