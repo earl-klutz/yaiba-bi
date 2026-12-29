@@ -89,19 +89,6 @@ class LogData:
         """
         return self._time_span
 
-# ================================
-# Helpers
-# ================================
-
-# YAIBAログ由来の識別子。config/ 側に対応する定数がまだ無いため暫定でここに置く。
-LOG_ENTRIES_KEY = "log_entries"
-TYPE_ID_PLAYER_POSITION = "yaiba/player_position"
-TYPE_ID_PLAYER_JOIN = "vrc/player_join"
-TYPE_ID_PLAYER_LEFT = "vrc/player_left"
-ACTION_JOIN = "join"
-ACTION_LEFT = "left"
-ACTION_UNKNOWN = "unknown"
-
 
 def load_session_log(log_file: str) -> yaiba.SessionLog:
     """VRChatログファイルを読み込みセッションログを返す。
@@ -180,12 +167,12 @@ def _normalize_action(v: str) -> str:
     Returns:
         str: 正規化後のアクション文字列。"join" / "left" / "unknown" のいずれか。
     """
-    if v == TYPE_ID_PLAYER_JOIN:
-        return ACTION_JOIN
-    elif v == TYPE_ID_PLAYER_LEFT:
-        return ACTION_LEFT
+    if v == config.schemas.TYPE_ID_PLAYER_JOIN:
+        return config.schemas.ACTION_JOIN
+    elif v == config.schemas.TYPE_ID_PLAYER_LEFT:
+        return config.schemas.ACTION_LEFT
     else:
-        return ACTION_UNKNOWN
+        return config.schemas.ACTION_UNKNOWN
 
 def _isinstance_map(vals, types) -> bool:
     """値が指定した型のインスタンスかを判定する。
@@ -230,10 +217,10 @@ def yaiba2df(session_log, schema: dict) -> Tuple[pd.DataFrame, pd.DataFrame]:
         raise ValueError(f"YAIBA ログのパースに失敗しました: {e}")
 
     # log_entries がなければ即停止
-    if LOG_ENTRIES_KEY not in data:
+    if config.schemas.LOG_ENTRIES_KEY not in data:
         raise ValueError("YAIBA ログに log_entries が含まれていません。")
 
-    entry = data[LOG_ENTRIES_KEY]
+    entry = data[config.schemas.LOG_ENTRIES_KEY]
 
     pos_records = []
     attendance_records = []
@@ -247,7 +234,7 @@ def yaiba2df(session_log, schema: dict) -> Tuple[pd.DataFrame, pd.DataFrame]:
     for record in entry:
 
         type_id = record[config.columns.COL_TYPE_ID]
-        if type_id == TYPE_ID_PLAYER_POSITION:
+        if type_id == config.schemas.TYPE_ID_PLAYER_POSITION:
             L = []
             for key in pos_keys:
                 L.append(record[key])
@@ -257,7 +244,7 @@ def yaiba2df(session_log, schema: dict) -> Tuple[pd.DataFrame, pd.DataFrame]:
             pos_records.append(L)
 
 
-        elif type_id in [TYPE_ID_PLAYER_JOIN, TYPE_ID_PLAYER_LEFT]:
+        elif type_id in [config.schemas.TYPE_ID_PLAYER_JOIN, config.schemas.TYPE_ID_PLAYER_LEFT]:
             L = []
             for key in attendance_keys:
                 L.append(record[key])

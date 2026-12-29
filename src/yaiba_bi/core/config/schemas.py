@@ -41,6 +41,20 @@ from .columns import (
 )
 
 
+# ================================
+# Helpers
+# ================================
+
+# YAIBAログ由来の識別子。config/ 側に対応する定数がまだ無いため暫定でここに置く。
+LOG_ENTRIES_KEY = "log_entries"
+TYPE_ID_PLAYER_POSITION = "yaiba/player_position"
+TYPE_ID_PLAYER_JOIN = "vrc/player_join"
+TYPE_ID_PLAYER_LEFT = "vrc/player_left"
+ACTION_JOIN = "join"
+ACTION_LEFT = "left"
+ACTION_UNKNOWN = "unknown"
+
+
 ###################################
 ########## 生データスキーマ ##########
 ###################################
