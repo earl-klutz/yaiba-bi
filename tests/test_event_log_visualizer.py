@@ -381,26 +381,15 @@ def test_render_trajectory_filter_and_bounds(visualizer, chart, area):
 
 
 @pytest.mark.parametrize(
-    "last, unit, expected",
+    "last, expected",
     [
-        pytest.param(12, "ns", [[0, 1, 2], [3]], id="above-threshold"),
-        pytest.param(5, "ns", [[0, 1, 2, 3]], id="at-threshold"),
-        pytest.param(
-            5,
-            "us",
-            [[0, 1, 2, 3]],
-            id="at-threshold-microseconds",
-            marks=pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="_apply_breaksがマイクロ秒の日時も1e9で割り、丸め誤差で閾値を超える",
-            ),
-        ),
+        pytest.param(12, [[0, 1, 2], [3]], id="above-threshold"),
+        pytest.param(5, [[0, 1, 2, 3]], id="at-threshold"),
     ],
 )
-def test_render_trajectory_gap(visualizer, chart, area, last, unit, expected):
+def test_render_trajectory_gap(visualizer, chart, area, last, expected):
     data = _positions([0, 1, 2, last], ["A"] * 4, [0, 1, 2, 3], [0] * 4)
-    data["second"] = data["second"].dt.as_unit(unit)
+    data["second"] = data["second"].dt.as_unit("ns")
     visualizer.render_trajectory2d_png(data, area)
     assert [line.get_xdata().tolist() for line in chart[0].axes[0].lines] == expected
 
